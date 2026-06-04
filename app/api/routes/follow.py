@@ -38,6 +38,7 @@ def toggle_follow(
     if check_follow:
         db.delete(check_follow)
         db.commit()
+        db.refresh(current_user)
         return {
             'following' : False,
             'followers_count' : current_user.followers_count,
@@ -51,6 +52,7 @@ def toggle_follow(
     db.add(new_follow)
     db.commit()
     db.refresh(new_follow)
+    db.refresh(current_user)
 
     return {
         'following' : True,

@@ -1,4 +1,7 @@
+import os
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from app.db.database import  engine , Base
 from app.api.routes.user import router as user_router
 from app.api.routes.post import router as post_router
@@ -16,12 +19,17 @@ from app.db.models.follow import Follow
 from app.db.models.message import Message
 from app.db.models.like import Like
 
-
-
-
 Base.metadata.create_all(bind = engine)
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.include_router(user_router) 
 app.include_router(post_router)
@@ -32,9 +40,17 @@ app.include_router(message_router)
 app.include_router(feed_router)
 app.include_router(conversation_router)
 
+# Resolve the root directory (one level up from app/)
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 @app.get('/')
 def home():
-    return {
-        "message" : "current backend has auth , posts , comments , likes , follow ,dms , feed , thus a complete MVP backend is completed , working on improving responses , you can find all that in swagger and redoc"      
-    }
+    return FileResponse(os.path.join(BASE_DIR, "index.html"))
+
+@app.get('/app.js')
+def serve_app_js():
+    return FileResponse(os.path.join(BASE_DIR, "app.js"))
+
+@app.get('/styles.css')
+def serve_styles_css():
+    return FileResponse(os.path.join(BASE_DIR, "styles.css"))

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroSocial - Connect & Share</title>
+    <!-- Modern Typography: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome Icons for modern aesthetic -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- App Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- 1. Authentication View (Login & Signup) -->
+    <div id="auth-view" class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="brand">
+                    <i class="fa-solid fa-wind brand-icon"></i>
+                    <h2>AeroSocial</h2>
+                </div>
+                <p id="auth-subtitle">Welcome back! Please enter your details.</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="auth-form">
+                <div class="form-group">
+                    <label for="login-email"><i class="fa-regular fa-envelope"></i> Email Address</label>
+                    <input type="email" id="login-email" placeholder="name@example.com" required autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label for="login-password"><i class="fa-solid fa-lock"></i> Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="login-password" placeholder="••••••••" required
+                            autocomplete="current-password">
+                        <button type="button" class="toggle-password"
+                            onclick="togglePasswordVisibility('login-password')">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <span>Sign In</span> <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                </button>
+                <p class="auth-switch">Don't have an account? <a href="#" id="switch-to-signup">Sign up</a></p>
+            </form>
+
+            <!-- Signup Form (Hidden initially) -->
+            <form id="signup-form" class="auth-form hidden">
+                <div class="form-group">
+                    <label for="signup-username"><i class="fa-regular fa-user"></i> Username</label>
+                    <input type="text" id="signup-username" placeholder="johndoe" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="signup-email"><i class="fa-regular fa-envelope"></i> Email Address</label>
+                    <input type="email" id="signup-email" placeholder="name@example.com" required autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label for="signup-password"><i class="fa-solid fa-lock"></i> Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="signup-password" placeholder="••••••••" minlength="6" required
+                            autocomplete="new-password">
+                        <button type="button" class="toggle-password"
+                            onclick="togglePasswordVisibility('signup-password')">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <span>Create Account</span> <i class="fa-solid fa-user-plus"></i>
+                </button>
+                <p class="auth-switch">Already have an account? <a href="#" id="switch-to-login">Sign in</a></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. Application Core View (Authenticated) -->
+    <div id="app-view" class="app-container hidden">
+        <!-- Top bar for Mobile/Tablet with Hamburger Menu -->
+        <header class="mobile-header">
+            <div class="brand">
+                <i class="fa-solid fa-wind brand-icon"></i>
+                <span>AeroSocial</span>
+            </div>
+            <button id="hamburger-btn" class="hamburger-btn" aria-label="Toggle menu">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+        </header>
+
+        <!-- Sidebar Navigation (Responsive Drawer) -->
+        <aside id="sidebar-nav" class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-text-wrapper">
+                    <span class="brand-title-top">Aero</span>
+                    <span class="brand-title-bottom">Social</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-target="feed-section" id="nav-feed">
+                    <i class="fa-solid fa-house-chimney"></i> <span>Home</span>
+                </a>
+                <a href="#" class="nav-item" data-target="feed-section" id="nav-feed-secondary">
+                    <i class="fa-solid fa-compass"></i> <span>Feed</span>
+                </a>
+                <a href="#" class="nav-item" data-target="dms-section" id="nav-dms">
+                    <i class="fa-regular fa-comment-dots"></i> <span>Messages</span>
+                    <span class="badge hidden" id="dm-unread-badge" style="display: none;">0</span>
+                </a>
+                <a href="#" class="nav-item" data-target="profile-section" id="nav-profile">
+                    <i class="fa-regular fa-circle-user"></i> <span>Profile</span>
+                </a>
+
+                <button class="sidebar-post-btn" id="sidebar-quick-post-btn"
+                    onclick="switchTab('feed-section'); setTimeout(() => { document.getElementById('post-content').focus(); document.getElementById('post-content').scrollIntoView({behavior: 'smooth'}); }, 100);">
+                    <i class="fa-solid fa-plus"></i> <span>Post</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="footer-links">
+                    <a href="#" class="footer-link-item" id="nav-settings"
+                        onclick="showToast('Settings panel integration pending.', 'info');">
+                        <i class="fa-solid fa-gear"></i> <span>Settings</span>
+                    </a>
+                    <a href="#" class="footer-link-item" id="logout-btn">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i> <span>Logout</span>
+                    </a>
+                </div>
+                <div class="sidebar-user-widget">
+                    <div class="avatar" id="nav-avatar">U</div>
+                    <div class="user-meta">
+                        <span class="user-fullname" id="nav-fullname">User Name</span>
+                        <span class="user-handle" id="nav-username">@username</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Navigation Backdrop overlay for Mobile -->
+        <div id="nav-overlay" class="nav-overlay"></div>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+
+            <!-- A. FEED SECTION -->
+            <section id="feed-section" class="content-section">
+                <div class="feed-layout">
+                    <div class="feed-main-col">
+                        <!-- Stories Bar -->
+                        <div class="stories-bar">
+                            <div class="story-item add-story"
+                                onclick="showToast('Story creation coming soon!', 'info');">
+                                <div class="story-avatar dotted">
+                                    <i class="fa-solid fa-plus"></i>
+                                </div>
+                                <span>Add Story</span>
+                            </div>
+                            <div class="story-item">
+                                <div class="story-avatar gradient-border">
+                                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=faces"
+                                        alt="Sarah">
+                                </div>
+                                <span>Sarah</span>
+                            </div>
+                            <div class="story-item">
+                                <div class="story-avatar gradient-border">
+                                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=faces"
+                                        alt="Marcus">
+                                </div>
+                                <span>Marcus</span>
+                            </div>
+                            <div class="story-item">
+                                <div class="story-avatar gradient-border">
+                                    <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=faces"
+                                        alt="Elena">
+                                </div>
+                                <span>Elena</span>
+                            </div>
+                            <div class="story-item">
+                                <div class="story-avatar gradient-border">
+                                    <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=faces"
+                                        alt="Jaxon">
+                                </div>
+                                <span>Jaxon</span>
+                            </div>
+                        </div>
+
+                        <!-- Create Post Card -->
+                        <div class="card create-post-card">
+                            <form id="create-post-form">
+                                <div class="post-input-wrapper">
+                                    <div class="avatar" id="create-post-avatar">U</div>
+                                    <textarea id="post-content" placeholder="What's the vibe today?"
+                                        required></textarea>
+                                </div>
+                                <div class="post-actions">
+                                    <div class="post-actions-left">
+                                        <button type="button" class="post-action-icon-btn" title="Add Image"
+                                            onclick="showToast('Image attachments coming soon!', 'info');"><i
+                                                class="fa-regular fa-image"></i></button>
+                                        <button type="button" class="post-action-icon-btn" title="Add GIF"
+                                            onclick="showToast('GIF integration coming soon!', 'info');"><i
+                                                class="fa-regular fa-face-laugh"></i></button>
+                                        <button type="button" class="post-action-icon-btn" title="Add Location"
+                                            onclick="showToast('Location check-in coming soon!', 'info');"><i
+                                                class="fa-solid fa-location-dot"></i></button>
+                                    </div>
+                                    <button type="submit" class="btn btn-accent btn-sm">
+                                        <span>Publish</span> <i class="fa-solid fa-paper-plane"></i>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Explore Header (Hidden by default) -->
+                        <div id="explore-header" class="explore-header hidden" style="margin-bottom: 24px;">
+                            <p class="explore-subtitle"
+                                style="color: var(--color-text-muted); font-size: 15px; margin-bottom: 15px; line-height: 1.5;">
+                                Dive into the pulse. High-velocity content curated for your aesthetic.</p>
+                            <div class="explore-tags" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                <span class="explore-tag active"
+                                    style="font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 20px; background-color: var(--color-accent); color: #ffffff; cursor: pointer; box-shadow: 0 0 8px var(--color-accent-glow);"
+                                    onclick="showToast('Loading trending posts...', 'info');">#Trending</span>
+                                <span class="explore-tag"
+                                    style="font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 20px; background-color: var(--color-bg-tertiary); color: var(--color-text-muted); cursor: pointer; transition: 0.2s;"
+                                    onclick="showToast('Loading cyber art...', 'info');">#CyberArt</span>
+                                <span class="explore-tag"
+                                    style="font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 20px; background-color: var(--color-bg-tertiary); color: var(--color-text-muted); cursor: pointer; transition: 0.2s;"
+                                    onclick="showToast('Loading streetwear...', 'info');">#Streetwear</span>
+                                <span class="explore-tag"
+                                    style="font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 20px; background-color: var(--color-bg-tertiary); color: var(--color-text-muted); cursor: pointer; transition: 0.2s;"
+                                    onclick="showToast('Loading beats...', 'info');">#Beats</span>
+                            </div>
+                        </div>
+
+                        <!-- Feed Toggle (Following vs Explore) -->
+                        <div class="feed-toggle">
+                            <button id="feed-tab-following" class="feed-toggle-btn active">Following</button>
+                            <button id="feed-tab-explore" class="feed-toggle-btn">Explore</button>
+                        </div>
+
+                        <!-- Feed Feed Container -->
+                        <div id="feed-posts" class="posts-list">
+                            <!-- Dynamic posts injected here -->
+                            <div class="feed-loading">
+                                <div class="spinner"></div>
+                                <p>Fetching posts...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feed-right-col">
+                        <!-- Trending Card -->
+                        <div class="card trending-card">
+                            <div class="trending-header">
+                                <i class="fa-solid fa-chart-line trending-icon"></i>
+                                <h3>Trending Vibes</h3>
+                            </div>
+                            <div class="trending-list">
+                                <div class="trending-item">
+                                    <span class="trending-num">1 • Technology</span>
+                                    <span class="trending-tag">#NeonUI</span>
+                                    <span class="trending-count">12.5k posts</span>
+                                </div>
+                                <div class="trending-item">
+                                    <span class="trending-num">2 • Music</span>
+                                    <span class="trending-tag">Synthwave Revival</span>
+                                    <span class="trending-count">8.2k posts</span>
+                                </div>
+                                <div class="trending-item">
+                                    <span class="trending-num">3 • Art</span>
+                                    <span class="trending-tag">Digital Canvas</span>
+                                    <span class="trending-count">5.1k posts</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- B. DIRECT MESSAGES (DMs) SECTION -->
+            <section id="dms-section" class="content-section hidden">
+                <div class="dm-layout">
+                    <!-- DM Contacts Sidebar -->
+                    <div class="dm-contacts">
+                        <div class="contacts-header">
+                            <div class="contacts-header-top">
+                                <h3>Messages</h3>
+                                <button class="new-chat-btn" title="New Message"
+                                    onclick="showToast('Starting a new message thread is simple: click Follow or Message on any user\'s post in the Feed!', 'info');"><i
+                                        class="fa-regular fa-pen-to-square"></i></button>
+                            </div>
+                            <div class="contacts-search">
+                                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                                <input type="text" placeholder="Search chats..."
+                                    oninput="showToast('Chat filtering coming soon!', 'info');">
+                            </div>
+                            <div class="contacts-filters">
+                                <span class="filter-pill active">All</span>
+                                <span class="filter-pill">Unread</span>
+                                <span class="filter-pill">Groups</span>
+                            </div>
+                        </div>
+                        <div class="contacts-list" id="dm-contacts-list">
+                            <!-- Dynamic contacts injected here -->
+                        </div>
+                    </div>
+
+                    <!-- DM Active Chat Area -->
+                    <div class="dm-chat-area">
+                        <!-- Chat default landing state -->
+                        <div id="chat-landing-state" class="chat-placeholder">
+                            <div class="chat-placeholder-icon">
+                                <i class="fa-regular fa-comments"></i>
+                            </div>
+                            <h3>Your Messages</h3>
+                            <p>Select an active contact or follow someone to start a conversation.</p>
+                        </div>
+
+                        <!-- Chat active state -->
+                        <div id="chat-active-state" class="chat-wrapper hidden">
+                            <!-- Chat Room Header -->
+                            <div class="chat-header">
+                                <div class="chat-contact-info">
+                                    <div class="avatar" id="active-chat-avatar">M</div>
+                                    <div>
+                                        <h4 id="active-chat-name">Contact Username</h4>
+                                        <span class="active-status"><span class="status-dot"></span> Active Now</span>
+                                    </div>
+                                </div>
+                                <div class="chat-header-actions">
+                                    <button class="chat-action-icon-btn" title="Voice Call"
+                                        onclick="showToast('Voice calling coming soon!', 'info');"><i
+                                            class="fa-solid fa-phone"></i></button>
+                                    <button class="chat-action-icon-btn" title="Video Call"
+                                        onclick="showToast('Video calling coming soon!', 'info');"><i
+                                            class="fa-solid fa-video"></i></button>
+                                    <button class="chat-action-icon-btn" title="Info"
+                                        onclick="showToast('Contact info details coming soon!', 'info');"><i
+                                            class="fa-solid fa-circle-info"></i></button>
+                                    <button class="follow-toggle-btn btn btn-sm btn-secondary"
+                                        id="active-chat-follow-btn">
+                                        <i class="fa-solid fa-user-plus"></i> Follow
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Chat Messages Scroll Area -->
+                            <div class="chat-messages" id="chat-messages-container">
+                                <!-- Dynamic messages injected here -->
+                            </div>
+
+                            <!-- Chat Input Bar -->
+                            <form id="dm-input-form" class="chat-input-bar">
+                                <button type="button" class="chat-input-action-btn" title="Add File"
+                                    onclick="showToast('File uploads coming soon!', 'info');"><i
+                                        class="fa-solid fa-circle-plus"></i></button>
+                                <div class="chat-input-wrapper">
+                                    <input type="text" id="dm-message-input" placeholder="Send a message..." required
+                                        autocomplete="off">
+                                    <button type="button" class="chat-emoji-btn" title="Emoji"
+                                        onclick="showToast('Emojis coming soon!', 'info');"><i
+                                            class="fa-regular fa-face-smile"></i></button>
+                                </div>
+                                <button type="submit" class="chat-send-btn" aria-label="Send Message">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- C. PROFILE SECTION -->
+            <section id="profile-section" class="content-section hidden">
+                <!-- User Profile Banner Card -->
+                <div class="card profile-header-card">
+                    <div class="profile-banner"></div>
+                    <div class="profile-header-content">
+                        <div class="profile-avatar-row">
+                            <div class="profile-avatar-wrapper">
+                                <div class="avatar large-avatar" id="profile-avatar">P</div>
+                                <span class="profile-status-dot"></span>
+                            </div>
+                        </div>
+                        <div class="profile-meta">
+                            <div class="profile-name-row">
+                                <h2 id="profile-name">User Name</h2>
+                                <i class="fa-solid fa-circle-check profile-verified-icon"></i>
+                            </div>
+                            <p class="profile-handle" id="profile-handle">@username</p>
+                            <!-- Kept for JS compatibility but hidden from view -->
+                            <p class="profile-email hidden" id="profile-email" style="display: none;"></p>
+                            <p class="profile-bio" id="profile-bio">Digital nomad 🌍 | UI/UX enthusiast 🎨 | Synthesizer
+                                jams & iced lattes ☕✨ Creating aesthetics out of the void. 🚀</p>
+
+                            <div class="profile-details-row">
+                                <span class="profile-detail-item"><i class="fa-solid fa-location-dot"></i>
+                                    Neo-Tokyo</span>
+                                <span class="profile-detail-item"><i class="fa-solid fa-link"></i> <a href="#"
+                                        style="color: var(--color-accent-secondary);">linktr.ee/profile</a></span>
+                                <span class="profile-detail-item"><i class="fa-regular fa-calendar-days"></i> Joined
+                                    <span id="profile-date">June 2026</span></span>
+                            </div>
+                        </div>
+
+
+                        <div class="profile-stats-divider"></div>
+                        <div class="profile-stats">
+                            <div class="stat-box">
+                                <span class="stat-value" id="profile-followers-count">0</span>
+                                <span class="stat-label">Followers</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-value" id="profile-following-count">0</span>
+                                <span class="stat-label">Following</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-value" id="profile-posts-count">0</span>
+                                <span class="stat-label">Posts</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Tabs -->
+                <div class="profile-tabs">
+                    <span class="profile-tab active" onclick="showToast('Loading posts tab...', 'info');">Posts</span>
+                    <span class="profile-tab"
+                        onclick="showToast('Media gallery integration pending.', 'info');">Media</span>
+                    <span class="profile-tab"
+                        onclick="showToast('Liked posts integration pending.', 'info');">Likes</span>
+                </div>
+
+                <!-- Profile Posts Container -->
+                <div id="profile-posts" class="posts-list">
+                    <!-- Dynamic user posts injected here -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 3. Comments Overlay Modal -->
+    <div id="comments-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Post Discussion</h3>
+                <button class="modal-close-btn" id="close-comments-modal" aria-label="Close modal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Main Post Content Preview -->
+                <div class="modal-post-preview" id="modal-post-preview-content">
+                    <!-- Post content dynamically loaded -->
+                </div>
+
+                <!-- Comments List -->
+                <div class="comments-scroll-area" id="modal-comments-list">
+                    <!-- Dynamic comments here -->
+                </div>
+            </div>
+
+            <!-- Add Comment Form -->
+            <div class="modal-footer">
+                <form id="add-comment-form" class="comment-input-bar">
+                    <input type="text" id="comment-text-input" placeholder="Join the discussion..." required
+                        autocomplete="off">
+                    <button type="submit" class="btn btn-accent btn-sm">
+                        <span>Post Comment</span> <i class="fa-solid fa-reply"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

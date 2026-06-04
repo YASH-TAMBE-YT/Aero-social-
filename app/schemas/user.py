@@ -52,6 +52,9 @@ class UserResponse(BaseModel):
     username : str
     email : str
     created_at : datetime
+    followers_count : int = 0
+    following_count : int = 0
+    following_ids : list[int] = []
 
     '''
     we will probably add the response model in route.post('/signup' , *HERE*) as an argument so

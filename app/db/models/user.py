@@ -60,6 +60,10 @@ class User(Base):
     def following_count(self):
         return len(self.following)
 
+    @property
+    def following_ids(self) -> list[int]:
+        return [f.following_id for f in self.following]
+
 
     sent_messages = relationship(
         'Message',
