@@ -25,6 +25,7 @@ let currentFeedSource = 'following';          // Current feed source: 'following
 let chatPollInterval = null;                  // Interval ID for polling chat messages
 let globalPollInterval = null;                // Interval ID for polling global unread messages
 let unreadMessagesCount = parseInt(localStorage.getItem('unreadMessagesCount') || '0'); // Persisted unread messages count
+let socket = null;                            // Global WebSocket connection object
 
 // --- BOOTSTRAP / INITIALIZATION ---
 document.addEventListener('DOMContentLoaded', () => {
@@ -49,6 +50,7 @@ async function initApp() {
             loadFeed();
             initDMs(); // Set up DM system mock data
             startGlobalPolling();
+            initWebSocket();
         } else {
             // Token is invalid/expired, clear storage and show auth
             localStorage.removeItem('token');
@@ -120,36 +122,7 @@ async function fetchUserProfile() {
                 });
             }
 
-            // Set profile DOM details
-            const capUsername = currentUser.username.charAt(0).toUpperCase() + currentUser.username.slice(1);
-            document.getElementById('nav-username').textContent = `@${currentUser.username}`;
-            document.getElementById('nav-avatar').textContent = currentUser.username.substring(0, 2).toUpperCase();
-            document.getElementById('create-post-avatar').textContent = currentUser.username.substring(0, 2).toUpperCase();
-
-            if (document.getElementById('nav-fullname')) {
-                document.getElementById('nav-fullname').textContent = capUsername;
-            }
-
-            // Update Profile View details
-            document.getElementById('profile-name').textContent = capUsername;
-            if (document.getElementById('profile-handle')) {
-                document.getElementById('profile-handle').textContent = `@${currentUser.username}`;
-            }
-            document.getElementById('profile-email').textContent = currentUser.email;
-            document.getElementById('profile-avatar').textContent = currentUser.username.substring(0, 2).toUpperCase();
-
-            // Update profile counts instantly
-            if (document.getElementById('profile-followers-count')) {
-                document.getElementById('profile-followers-count').textContent = currentUser.followers_count || 0;
-            }
-            if (document.getElementById('profile-following-count')) {
-                document.getElementById('profile-following-count').textContent = currentUser.following_count || 0;
-            }
-
-            if (currentUser.created_at) {
-                const joinDate = new Date(currentUser.created_at);
-                document.getElementById('profile-date').textContent = joinDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-            }
+            updateProfileUI();
             return true;
         }
         return false;
@@ -221,6 +194,7 @@ async function handleLogin(e) {
                 loadFeed();
                 initDMs();
                 startGlobalPolling();
+                initWebSocket();
 
                 // Clear form inputs
                 document.getElementById('login-form').reset();
@@ -238,6 +212,7 @@ async function handleLogin(e) {
  */
 function handleLogout() {
     stopGlobalPolling();
+    closeWebSocket();
     localStorage.removeItem('token');
     currentUser = null;
     switchToAuthView();
@@ -307,18 +282,18 @@ function renderPostsList(posts, container) {
     if (posts.length === 0) {
         if (activeTab === 'feed-section' && currentFeedSource === 'following') {
             container.innerHTML = `
-                <div class="card text-center" style="padding: 40px; color: var(--color-text-muted);">
-                    <i class="fa-regular fa-user" style="font-size: 36px; margin-bottom: 12px; color: var(--color-border);"></i>
+                <div class="card text-center" style="padding: 40px; color: var(--md-outline);">
+                    <span class="material-symbols-outlined" style="font-size: 36px; margin-bottom: 12px; color: var(--md-outline-variant);">person</span>
                     <p style="margin-bottom: 16px;">You aren't following anyone yet or your friends haven't posted.</p>
                     <button class="btn btn-accent btn-sm" onclick="setFeedSource('explore')" style="margin: 0 auto;">
-                        <span>Explore Posts</span> <i class="fa-solid fa-compass"></i>
+                        <span>Explore Posts</span> <span class="material-symbols-outlined" style="font-size:18px;">explore</span>
                     </button>
                 </div>
             `;
         } else {
             container.innerHTML = `
-                <div class="card text-center" style="padding: 40px; color: var(--color-text-muted);">
-                    <i class="fa-regular fa-folder-open" style="font-size: 36px; margin-bottom: 12px; color: var(--color-border);"></i>
+                <div class="card text-center" style="padding: 40px; color: var(--md-outline);">
+                    <span class="material-symbols-outlined" style="font-size: 36px; margin-bottom: 12px; color: var(--md-outline-variant);">folder_open</span>
                     <p>No posts available yet. Be the first to publish something!</p>
                 </div>
             `;
@@ -347,32 +322,40 @@ function renderPostsList(posts, container) {
         const isFollowing = followStates[post.author.id] || false;
         const followBtnHtml = isOwnPost ? '' : `
             <button class="follow-btn ${isFollowing ? 'following' : ''}" onclick="toggleFollow(${post.author.id}, this)">
-                ${isFollowing ? '<i class="fa-solid fa-user-check"></i> Following' : '<i class="fa-solid fa-user-plus"></i> Follow'}
+                ${isFollowing ? '<span class="material-symbols-outlined" style="font-size:18px;">how_to_reg</span> Following' : '<span class="material-symbols-outlined" style="font-size:18px;">person_add</span> Follow'}
             </button>
         `;
 
         // Direct Message button in post headers
         const messageBtnHtml = isOwnPost ? '' : `
             <button class="post-message-btn" onclick="startChatWithUser(${post.author.id}, '${escapeHTML(post.author.username)}')">
-                <i class="fa-regular fa-comment-dots"></i> Message
+                <span class="material-symbols-outlined" style="font-size:18px;">chat_bubble</span> Message
             </button>
         `;
 
         // Check if current user is author to show delete button
         const deleteBtnHtml = isOwnPost ? `
             <button class="action-btn delete-post-btn" onclick="deletePost(${post.id})" title="Delete post">
-                <i class="fa-regular fa-trash-can"></i>
+                <span class="material-symbols-outlined">delete</span>
             </button>
         ` : '';
 
         const isPro = post.author.id % 2 === 0;
         const proBadgeHtml = isPro ? '<span class="pro-badge">Pro</span>' : '';
 
+        const authorAvatarHtml = post.author.profile_picture_url
+            ? `<img src="${escapeHTML(post.author.profile_picture_url)}" alt="${escapeHTML(post.author.username)}">`
+            : post.author.username.substring(0, 2).toUpperCase();
+
+        const postImageHtml = post.image_url
+            ? `<div class="post-image-container"><img class="post-image" src="${escapeHTML(post.image_url)}" alt="Post image" onerror="this.parentElement.style.display='none'"></div>`
+            : '';
+
         // Build internal HTML structure
         postCard.innerHTML = `
             <div class="post-header">
                 <div class="post-author-row">
-                    <div class="avatar">${post.author.username.substring(0, 2).toUpperCase()}</div>
+                    <div class="avatar">${authorAvatarHtml}</div>
                     <div class="post-meta-details">
                         <div style="display: flex; align-items: center; gap: 6px;">
                             <span class="post-author-name">@${post.author.username}</span>
@@ -381,23 +364,33 @@ function renderPostsList(posts, container) {
                         <span class="post-time">${formattedDate}</span>
                     </div>
                 </div>
-                <div style="display: flex; gap: 8px; align-items: center;">
+                <div style="display: flex; gap: 12px; align-items: center;">
                     ${followBtnHtml}
                     ${messageBtnHtml}
                     ${deleteBtnHtml}
+                    <button class="post-menu-btn" title="More options"><span class="material-symbols-outlined">more_horiz</span></button>
                 </div>
             </div>
             
             <div class="post-body">${escapeHTML(post.content)}</div>
+            ${postImageHtml}
             
             <div class="post-actions-row">
-                <button class="action-btn" onclick="toggleLike(${post.id}, this)">
-                    <i class="fa-regular fa-heart"></i>
-                    <span>Likes (<span class="like-count">${post.likes_count}</span>)</span>
-                </button>
-                <button class="action-btn" onclick="openComments(${post.id})">
-                    <i class="fa-regular fa-comment"></i>
-                    <span>Comments (<span class="comment-count">${post.comments_count}</span>)</span>
+                <div class="post-actions-left">
+                    <button class="action-btn" onclick="toggleLike(${post.id}, this)">
+                        <span class="material-symbols-outlined like-icon">favorite</span>
+                        <span><span class="like-count">${post.likes_count}</span></span>
+                    </button>
+                    <button class="action-btn" onclick="openComments(${post.id})">
+                        <span class="material-symbols-outlined">chat_bubble</span>
+                        <span><span class="comment-count">${post.comments_count}</span></span>
+                    </button>
+                    <button class="action-btn" onclick="showToast('Post shared!', 'success')">
+                        <span class="material-symbols-outlined">share</span>
+                    </button>
+                </div>
+                <button class="action-btn bookmark-btn" onclick="this.classList.toggle('bookmarked'); showToast(this.classList.contains('bookmarked') ? 'Post saved!' : 'Post unsaved!', 'info')">
+                    <span class="material-symbols-outlined">bookmark</span>
                 </button>
             </div>
         `;
@@ -413,19 +406,27 @@ function renderPostsList(posts, container) {
 async function handleCreatePost(e) {
     e.preventDefault();
     const contentTextarea = document.getElementById('post-content');
+    const imageUrlInput = document.getElementById('post-image-url');
     const content = contentTextarea.value.trim();
+    const imageUrl = imageUrlInput ? imageUrlInput.value.trim() : '';
 
     if (!content) return;
 
     try {
         const res = await apiFetch('/posts', {
             method: 'POST',
-            body: JSON.stringify({ content })
+            body: JSON.stringify({
+                content,
+                image_url: imageUrl || null
+            })
         });
 
         if (res.ok) {
             showToast('Post published successfully!', 'success');
             contentTextarea.value = '';
+            if (imageUrlInput) imageUrlInput.value = '';
+            const imgContainer = document.getElementById('post-image-input-container');
+            if (imgContainer) imgContainer.classList.add('hidden');
             loadFeed(); // Reload feed to show the new post
         } else {
             const data = await res.json();
@@ -450,17 +451,17 @@ async function toggleLike(postId, btnElement) {
             const data = await res.json(); // returns { liked: bool, likes_count: int }
 
             const countLabel = btnElement.querySelector('.like-count');
-            const heartIcon = btnElement.querySelector('i');
+            const heartIcon = btnElement.querySelector('.like-icon');
 
             countLabel.textContent = data.likes_count;
 
             if (data.liked) {
                 btnElement.classList.add('liked');
-                heartIcon.className = 'fa-solid fa-heart'; // Solid fill
+                if (heartIcon) heartIcon.textContent = 'favorite';
                 showToast('Post liked!', 'success');
             } else {
                 btnElement.classList.remove('liked');
-                heartIcon.className = 'fa-regular fa-heart'; // Outline
+                if (heartIcon) heartIcon.textContent = 'favorite';
             }
         }
     } catch (e) {
@@ -519,10 +520,10 @@ async function toggleFollow(userId, btnElement) {
                 if (followBtn) {
                     if (data.following) {
                         followBtn.classList.add('following');
-                        followBtn.innerHTML = '<i class="fa-solid fa-user-check"></i> Following';
+                        followBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size:18px;">how_to_reg</span> Following';
                     } else {
                         followBtn.classList.remove('following');
-                        followBtn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Follow';
+                        followBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size:18px;">person_add</span> Follow';
                     }
                 }
             });
@@ -538,10 +539,10 @@ async function toggleFollow(userId, btnElement) {
             if (chatFollowBtn && activeChatContact && activeChatContact.id === userId) {
                 if (data.following) {
                     chatFollowBtn.classList.add('following');
-                    chatFollowBtn.innerHTML = '<i class="fa-solid fa-user-check"></i> Following';
+                    chatFollowBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size:18px;">how_to_reg</span> Following';
                 } else {
                     chatFollowBtn.classList.remove('following');
-                    chatFollowBtn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Follow';
+                    chatFollowBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size:18px;">person_add</span> Follow';
                 }
             }
 
@@ -612,8 +613,8 @@ async function openComments(postId) {
 function renderCommentsList(comments, container) {
     if (comments.length === 0) {
         container.innerHTML = `
-            <div style="text-align: center; padding: 30px 0; color: var(--color-text-muted);">
-                <i class="fa-regular fa-comments" style="font-size: 24px; margin-bottom: 8px; display: block; color: var(--color-border);"></i>
+            <div style="text-align: center; padding: 30px 0; color: var(--md-outline);">
+                <span class="material-symbols-outlined" style="font-size: 24px; margin-bottom: 8px; display: block; color: var(--md-outline-variant);">forum</span>
                 <p>No comments yet. Start the conversation!</p>
             </div>
         `;
@@ -795,7 +796,7 @@ async function initDMs() {
 
         listContainer.innerHTML = '';
         if (contactsWithLastMsg.length === 0) {
-            listContainer.innerHTML = '<p style="color: var(--color-text-muted); font-size: 13px; text-align: center; padding: 20px;">No conversations yet.</p>';
+            listContainer.innerHTML = '<p style="color: var(--md-outline); font-size: 13px; text-align: center; padding: 20px;">No conversations yet.</p>';
             return;
         }
 
@@ -883,18 +884,20 @@ function selectDMContact(contact) {
     if (followBtn) {
         if (isFollowing) {
             followBtn.classList.add('following');
-            followBtn.innerHTML = '<i class="fa-solid fa-user-check"></i> Following';
+            followBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size:18px;">how_to_reg</span> Following';
         } else {
             followBtn.classList.remove('following');
-            followBtn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Follow';
+            followBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size:18px;">person_add</span> Follow';
         }
         followBtn.onclick = () => toggleFollow(contact.id, followBtn);
     }
 
-    // Set up polling for messages
+    // Set up polling only as fallback if socket is not open
     if (chatPollInterval) clearInterval(chatPollInterval);
     loadDMMessages();
-    chatPollInterval = setInterval(loadDMMessages, 3000);
+    if (!socket || socket.readyState !== WebSocket.OPEN) {
+        chatPollInterval = setInterval(loadDMMessages, 3000);
+    }
 }
 
 /**
@@ -931,7 +934,7 @@ async function loadDMMessages() {
             if (history.length === 0) {
                 messagesContainer.innerHTML = `
                     <div class="chat-placeholder" style="flex-grow: 1;">
-                        <p style="color: var(--color-text-muted); font-size: 13px;">This is the beginning of your chat history with @${activeChatContact.username}.</p>
+                        <p style="color: var(--md-outline); font-size: 13px;">This is the beginning of your chat history with @${activeChatContact.username}.</p>
                     </div>
                 `;
                 return;
@@ -969,30 +972,39 @@ async function handleSendDM(e) {
 
     if (!content || !activeChatContact) return;
 
-    try {
-        const res = await apiFetch('/messages', {
-            method: 'POST',
-            body: JSON.stringify({
-                receiver_id: activeChatContact.id,
-                content: content
-            })
-        });
+    if (socket && socket.readyState === WebSocket.OPEN) {
+        socket.send(JSON.stringify({
+            receiver_id: activeChatContact.id,
+            content: content
+        }));
+        input.value = '';
+        input.focus();
+    } else {
+        try {
+            const res = await apiFetch('/messages', {
+                method: 'POST',
+                body: JSON.stringify({
+                    receiver_id: activeChatContact.id,
+                    content: content
+                })
+            });
 
-        if (res.ok) {
-            input.value = '';
-            input.focus();
+            if (res.ok) {
+                input.value = '';
+                input.focus();
 
-            // Reload messages immediately
-            await loadDMMessages();
+                // Reload messages immediately
+                await loadDMMessages();
 
-            // Refresh sidebar contact previews
-            initDMs();
-        } else {
-            const errData = await res.json();
-            showToast(errData.detail || 'Could not send message.', 'error');
+                // Refresh sidebar contact previews
+                initDMs();
+            } else {
+                const errData = await res.json();
+                showToast(errData.detail || 'Could not send message.', 'error');
+            }
+        } catch (err) {
+            showToast('Network error sending message.', 'error');
         }
-    } catch (err) {
-        showToast('Network error sending message.', 'error');
     }
 }
 
@@ -1191,12 +1203,46 @@ function setupEventListeners() {
     const chatHeader = document.querySelector('.chat-header');
     const backBtn = document.createElement('button');
     backBtn.className = 'chat-back-btn btn hidden';
-    backBtn.innerHTML = '<i class="fa-solid fa-angle-left"></i>';
+    backBtn.innerHTML = '<span class="material-symbols-outlined">arrow_back</span>';
     backBtn.onclick = exitChatRoom;
     chatHeader.insertBefore(backBtn, chatHeader.firstChild);
 
     // Set initial unread badge value
     updateUnreadBadge(unreadMessagesCount);
+
+    // Toggle post image input URL field
+    const addPostImageBtn = document.getElementById('add-post-image-btn');
+    if (addPostImageBtn) {
+        addPostImageBtn.addEventListener('click', () => {
+            const container = document.getElementById('post-image-input-container');
+            container.classList.toggle('hidden');
+            if (!container.classList.contains('hidden')) {
+                document.getElementById('post-image-url').focus();
+            }
+        });
+    }
+
+    // Profile editing event listeners
+    const openEditBtn = document.getElementById('open-edit-profile-btn');
+    if (openEditBtn) {
+        openEditBtn.addEventListener('click', openEditProfileModal);
+    }
+    const closeEditBtn = document.getElementById('close-edit-profile-modal');
+    if (closeEditBtn) {
+        closeEditBtn.addEventListener('click', () => {
+            document.getElementById('edit-profile-modal').classList.add('hidden');
+        });
+    }
+    const cancelEditBtn = document.getElementById('cancel-edit-profile-btn');
+    if (cancelEditBtn) {
+        cancelEditBtn.addEventListener('click', () => {
+            document.getElementById('edit-profile-modal').classList.add('hidden');
+        });
+    }
+    const editProfileForm = document.getElementById('edit-profile-form');
+    if (editProfileForm) {
+        editProfileForm.addEventListener('submit', handleEditProfileSubmit);
+    }
 }
 
 // --- FEED SOURCE SELECTOR AND CHAT TRANSITION HELPERS ---
@@ -1287,18 +1333,20 @@ function selectOrCreateDMContact(contact) {
     if (followBtn) {
         if (isFollowing) {
             followBtn.classList.add('following');
-            followBtn.innerHTML = '<i class="fa-solid fa-user-check"></i> Following';
+            followBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size:18px;">how_to_reg</span> Following';
         } else {
             followBtn.classList.remove('following');
-            followBtn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Follow';
+            followBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size:18px;">person_add</span> Follow';
         }
         followBtn.onclick = () => toggleFollow(contact.id, followBtn);
     }
 
     // Fetch and poll messages
-    if (chatPollInterval) clearInterval(chatPollInterval);
     loadDMMessages();
-    chatPollInterval = setInterval(loadDMMessages, 3000);
+    if (chatPollInterval) clearInterval(chatPollInterval);
+    if (!socket || socket.readyState !== WebSocket.OPEN) {
+        chatPollInterval = setInterval(loadDMMessages, 3000);
+    }
 
     // Render item dynamically in sidebar if not already present
     const existingItem = document.getElementById(`contact-${contact.id}`);
@@ -1342,15 +1390,15 @@ function selectOrCreateDMContact(contact) {
 function showToast(message, type = 'info') {
     const container = document.getElementById('toast-container');
     const toast = document.createElement('div');
-    toast.className = `toast toast-${type}`;
+    toast.className = `toast ${type}`;
 
     // Set icons matching types
-    let iconClass = 'fa-solid fa-circle-info';
-    if (type === 'success') iconClass = 'fa-solid fa-circle-check';
-    if (type === 'error') iconClass = 'fa-solid fa-triangle-exclamation';
+    let iconName = 'info';
+    if (type === 'success') iconName = 'check_circle';
+    if (type === 'error') iconName = 'warning';
 
     toast.innerHTML = `
-        <i class="${iconClass}"></i>
+        <span class="material-symbols-outlined" style="font-size:20px;">${iconName}</span>
         <span>${message}</span>
     `;
 
@@ -1358,7 +1406,7 @@ function showToast(message, type = 'info') {
 
     // Auto-destruct notifications after 4 seconds
     setTimeout(() => {
-        toast.style.animation = 'fadeIn 0.3s reverse forwards';
+        toast.classList.add('hide');
         setTimeout(() => toast.remove(), 300);
     }, 4000);
 }
@@ -1381,14 +1429,14 @@ function escapeHTML(str) {
 function togglePasswordVisibility(fieldId) {
     const input = document.getElementById(fieldId);
     const button = input.nextElementSibling;
-    const icon = button.querySelector('i');
+    const icon = button.querySelector('.material-symbols-outlined');
 
     if (input.type === 'password') {
         input.type = 'text';
-        icon.className = 'fa-regular fa-eye-slash';
+        if (icon) icon.textContent = 'visibility_off';
     } else {
         input.type = 'password';
-        icon.className = 'fa-regular fa-eye';
+        if (icon) icon.textContent = 'visibility';
     }
 }
 
@@ -1470,5 +1518,236 @@ async function checkUnreadMessages() {
         updateUnreadBadge(unreadMessagesCount);
     } catch (err) {
         console.error('Error polling unread messages:', err);
+    }
+}
+
+// --- WEBSOCKET & DYNAMIC PROFILE HELPERS ---
+
+function initWebSocket() {
+    if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) {
+        return;
+    }
+
+    const token = localStorage.getItem('token');
+    if (!token) return;
+
+    const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws';
+    const wsHost = API_BASE_URL.replace(/^http:\/\/|^https:\/\//, '');
+    const wsUrl = `${wsProto}//${wsHost}/ws?token=${encodeURIComponent(token)}`;
+
+    console.log("Connecting WebSocket to:", wsUrl);
+    socket = new WebSocket(wsUrl);
+
+    socket.onopen = () => {
+        console.log("WebSocket connected successfully!");
+        // Clear HTTP polling if it was active
+        if (chatPollInterval) {
+            clearInterval(chatPollInterval);
+            chatPollInterval = null;
+        }
+    };
+
+    socket.onmessage = (event) => {
+        try {
+            const msg = JSON.parse(event.data);
+            console.log("WebSocket message received:", msg);
+
+            // If the chat with this contact is currently open
+            if (activeChatContact && (activeChatContact.id === msg.sender_id || activeChatContact.id === msg.receiver_id)) {
+                const messagesContainer = document.getElementById('chat-messages-container');
+
+                // Avoid rendering duplicates if the message is already in the DOM
+                const existingBubble = Array.from(messagesContainer.querySelectorAll('.message-bubble')).find(
+                    b => b.textContent === msg.content && b.nextElementSibling?.textContent === formatMessageTime(msg.created_at)
+                );
+
+                if (!existingBubble) {
+                    const msgWrapper = document.createElement('div');
+                    const isSent = msg.sender_id === currentUser.id;
+                    msgWrapper.className = `message-bubble-wrapper ${isSent ? 'sent' : 'received'}`;
+
+                    const timeStr = formatMessageTime(msg.created_at);
+                    msgWrapper.innerHTML = `
+                        <div class="message-bubble">${escapeHTML(msg.content)}</div>
+                        <span class="message-time">${timeStr}</span>
+                    `;
+                    messagesContainer.appendChild(msgWrapper);
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                }
+
+                // Mark as read in localStorage
+                if (msg.receiver_id === currentUser.id) {
+                    localStorage.setItem(`lastReadTime_${currentUser.id}_${msg.sender_id}`, new Date().toISOString());
+                }
+            } else {
+                // If it's a message for another user, and we are the receiver
+                if (msg.receiver_id === currentUser.id) {
+                    unreadMessagesCount++;
+                    updateUnreadBadge(unreadMessagesCount);
+                    showToast(`New message from user`, 'info');
+                }
+            }
+
+            // Refresh sidebar contact preview list
+            initDMs();
+        } catch (e) {
+            console.error("Error processing WebSocket message:", e);
+        }
+    };
+
+    socket.onclose = (e) => {
+        console.log("WebSocket connection closed. Reconnecting in 3 seconds...", e);
+        // Start polling fallback in DMs while disconnected
+        if (activeTab === 'dms-section' && activeChatContact && !chatPollInterval) {
+            chatPollInterval = setInterval(loadDMMessages, 3000);
+        }
+        setTimeout(() => {
+            initWebSocket();
+        }, 3000);
+    };
+
+    socket.onerror = (err) => {
+        console.error("WebSocket encountered an error:", err);
+        socket.close();
+    };
+}
+
+function closeWebSocket() {
+    if (socket) {
+        socket.close();
+        socket = null;
+    }
+}
+
+function openEditProfileModal() {
+    if (!currentUser) return;
+    document.getElementById('edit-profile-pic-url').value = currentUser.profile_picture_url || '';
+    document.getElementById('edit-profile-bio').value = currentUser.bio || '';
+    document.getElementById('edit-profile-github').value = currentUser.github_url || '';
+    document.getElementById('edit-profile-linkedin').value = currentUser.linkedin_url || '';
+
+    document.getElementById('edit-profile-modal').classList.remove('hidden');
+}
+
+async function handleEditProfileSubmit(e) {
+    e.preventDefault();
+    const picUrl = document.getElementById('edit-profile-pic-url').value.trim();
+    const bio = document.getElementById('edit-profile-bio').value.trim();
+    const github = document.getElementById('edit-profile-github').value.trim();
+    const linkedin = document.getElementById('edit-profile-linkedin').value.trim();
+
+    try {
+        const res = await apiFetch('/me', {
+            method: 'PATCH',
+            body: JSON.stringify({
+                profile_picture_url: picUrl || null,
+                bio: bio || null,
+                github_url: github || null,
+                linkedin_url: linkedin || null
+            })
+        });
+
+        if (res.ok) {
+            currentUser = await res.json();
+            showToast('Profile updated successfully!', 'success');
+            document.getElementById('edit-profile-modal').classList.add('hidden');
+            updateProfileUI(); // Instantly update all avatars, bio, and social links in the DOM
+
+            // Reload user posts so their author avatars are updated in the feed
+            const profilePostsContainer = document.getElementById('profile-posts');
+            if (profilePostsContainer) {
+                loadProfile();
+            }
+        } else {
+            const err = await res.json();
+            showToast(err.detail || 'Failed to update profile.', 'error');
+        }
+    } catch (err) {
+        showToast('Network error while updating profile.', 'error');
+    }
+}
+
+function updateProfileUI() {
+    if (!currentUser) return;
+
+    const capUsername = currentUser.username.charAt(0).toUpperCase() + currentUser.username.slice(1);
+
+    const navUsernameEl = document.getElementById('nav-username');
+    if (navUsernameEl) navUsernameEl.textContent = `@${currentUser.username}`;
+
+    const avatarHtml = currentUser.profile_picture_url
+        ? `<img src="${escapeHTML(currentUser.profile_picture_url)}" alt="${escapeHTML(currentUser.username)}">`
+        : currentUser.username.substring(0, 2).toUpperCase();
+
+    const navAvatarEl = document.getElementById('nav-avatar');
+    if (navAvatarEl) navAvatarEl.innerHTML = avatarHtml;
+
+    const createPostAvatarEl = document.getElementById('create-post-avatar');
+    if (createPostAvatarEl) createPostAvatarEl.innerHTML = avatarHtml;
+
+    const navFullnameEl = document.getElementById('nav-fullname');
+    if (navFullnameEl) navFullnameEl.textContent = capUsername;
+
+    const headerFullnameEl = document.getElementById('header-fullname');
+    if (headerFullnameEl) headerFullnameEl.textContent = capUsername;
+
+    const headerAvatarEl = document.getElementById('header-avatar');
+    if (headerAvatarEl) headerAvatarEl.innerHTML = avatarHtml;
+
+    // Update Profile View details
+    const profileNameEl = document.getElementById('profile-name');
+    if (profileNameEl) profileNameEl.textContent = capUsername;
+
+    const profileHandleEl = document.getElementById('profile-handle');
+    if (profileHandleEl) profileHandleEl.textContent = `@${currentUser.username}`;
+
+    const profileEmailEl = document.getElementById('profile-email');
+    if (profileEmailEl) profileEmailEl.textContent = currentUser.email;
+
+    const profileAvatarEl = document.getElementById('profile-avatar');
+    if (profileAvatarEl) {
+        profileAvatarEl.innerHTML = currentUser.profile_picture_url
+            ? `<img src="${escapeHTML(currentUser.profile_picture_url)}" alt="${escapeHTML(currentUser.username)}">`
+            : currentUser.username.substring(0, 2).toUpperCase();
+    }
+
+    // Bio and socials
+    const bioEl = document.getElementById('profile-bio');
+    if (bioEl) {
+        bioEl.textContent = currentUser.bio || 'Digital nomad 🌍 | UI/UX enthusiast 🎨 | Synthesizer jams & iced lattes ☕✨ Creating aesthetics out of the void. 🚀';
+    }
+
+    const githubEl = document.getElementById('profile-detail-github');
+    const linkedinEl = document.getElementById('profile-detail-linkedin');
+
+    if (githubEl) {
+        if (currentUser.github_url) {
+            githubEl.style.display = 'inline-flex';
+            githubEl.querySelector('a').href = currentUser.github_url;
+        } else {
+            githubEl.style.display = 'none';
+        }
+    }
+    if (linkedinEl) {
+        if (currentUser.linkedin_url) {
+            linkedinEl.style.display = 'inline-flex';
+            linkedinEl.querySelector('a').href = currentUser.linkedin_url;
+        } else {
+            linkedinEl.style.display = 'none';
+        }
+    }
+
+    // Update profile counts instantly
+    if (document.getElementById('profile-followers-count')) {
+        document.getElementById('profile-followers-count').textContent = currentUser.followers_count || 0;
+    }
+    if (document.getElementById('profile-following-count')) {
+        document.getElementById('profile-following-count').textContent = currentUser.following_count || 0;
+    }
+
+    if (currentUser.created_at) {
+        const joinDate = new Date(currentUser.created_at);
+        const dateEl = document.getElementById('profile-date');
+        if (dateEl) dateEl.textContent = joinDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
     }
 }

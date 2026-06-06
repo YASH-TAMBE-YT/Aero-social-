@@ -30,6 +30,7 @@ class UserMini(BaseModel):
     }
     id  :int
     username : str
+    profile_picture_url : str | None = None
 
 
 #class for response
@@ -55,11 +56,37 @@ class UserResponse(BaseModel):
     followers_count : int = 0
     following_count : int = 0
     following_ids : list[int] = []
+    bio : str | None = None
+    profile_picture_url : str | None = None
+    github_url : str | None = None
+    linkedin_url : str | None = None
 
     '''
     we will probably add the response model in route.post('/signup' , *HERE*) as an argument so
     api knows what object we returning and molds accordingly
     '''
+
+
+class UserUpdate(BaseModel):
+    bio : str | None = None
+    profile_picture_url : str | None = None
+    github_url : str | None = None
+    linkedin_url : str | None = None
+
+class UserProfile(BaseModel):
+    model_config = {
+        'from_attributes':True
+    }
+    id : int
+    username : str
+    bio : str | None
+    profile_picture_url : str | None
+    email : EmailStr
+    github_url : str | None
+    linkedin_url : str | None
+    created_at : datetime
+    followers_count : int
+    following_count : int
 
 
 #lets handle userlogin now

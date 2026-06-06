@@ -5,14 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AeroSocial - Connect & Share</title>
-    <!-- Modern Typography: Outfit & Inter -->
+    <meta name="description" content="AeroSocial — A premium social media platform for creatives. Connect, share, and explore.">
+    <!-- Typography: Hanken Grotesk + Manrope -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet">
-    <!-- FontAwesome Icons for modern aesthetic -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Material Symbols Outlined -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 
@@ -25,7 +24,7 @@
         <div class="auth-card">
             <div class="auth-header">
                 <div class="brand">
-                    <i class="fa-solid fa-wind brand-icon"></i>
+                    <span class="material-symbols-outlined brand-icon">airwave</span>
                     <h2>AeroSocial</h2>
                 </div>
                 <p id="auth-subtitle">Welcome back! Please enter your details.</p>
@@ -34,22 +33,22 @@
             <!-- Login Form -->
             <form id="login-form" class="auth-form">
                 <div class="form-group">
-                    <label for="login-email"><i class="fa-regular fa-envelope"></i> Email Address</label>
+                    <label for="login-email"><span class="material-symbols-outlined">mail</span> Email Address</label>
                     <input type="email" id="login-email" placeholder="name@example.com" required autocomplete="email">
                 </div>
                 <div class="form-group">
-                    <label for="login-password"><i class="fa-solid fa-lock"></i> Password</label>
+                    <label for="login-password"><span class="material-symbols-outlined">lock</span> Password</label>
                     <div class="password-wrapper">
                         <input type="password" id="login-password" placeholder="••••••••" required
                             autocomplete="current-password">
                         <button type="button" class="toggle-password"
                             onclick="togglePasswordVisibility('login-password')">
-                            <i class="fa-regular fa-eye"></i>
+                            <span class="material-symbols-outlined">visibility</span>
                         </button>
                     </div>
                 </div>
                 <button type="submit" class="btn btn-primary btn-block">
-                    <span>Sign In</span> <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    <span>Sign In</span> <span class="material-symbols-outlined">login</span>
                 </button>
                 <p class="auth-switch">Don't have an account? <a href="#" id="switch-to-signup">Sign up</a></p>
             </form>
@@ -57,26 +56,26 @@
             <!-- Signup Form (Hidden initially) -->
             <form id="signup-form" class="auth-form hidden">
                 <div class="form-group">
-                    <label for="signup-username"><i class="fa-regular fa-user"></i> Username</label>
+                    <label for="signup-username"><span class="material-symbols-outlined">person</span> Username</label>
                     <input type="text" id="signup-username" placeholder="johndoe" required autocomplete="username">
                 </div>
                 <div class="form-group">
-                    <label for="signup-email"><i class="fa-regular fa-envelope"></i> Email Address</label>
+                    <label for="signup-email"><span class="material-symbols-outlined">mail</span> Email Address</label>
                     <input type="email" id="signup-email" placeholder="name@example.com" required autocomplete="email">
                 </div>
                 <div class="form-group">
-                    <label for="signup-password"><i class="fa-solid fa-lock"></i> Password</label>
+                    <label for="signup-password"><span class="material-symbols-outlined">lock</span> Password</label>
                     <div class="password-wrapper">
                         <input type="password" id="signup-password" placeholder="••••••••" minlength="6" required
                             autocomplete="new-password">
                         <button type="button" class="toggle-password"
                             onclick="togglePasswordVisibility('signup-password')">
-                            <i class="fa-regular fa-eye"></i>
+                            <span class="material-symbols-outlined">visibility</span>
                         </button>
                     </div>
                 </div>
                 <button type="submit" class="btn btn-primary btn-block">
-                    <span>Create Account</span> <i class="fa-solid fa-user-plus"></i>
+                    <span>Create Account</span> <span class="material-symbols-outlined">person_add</span>
                 </button>
                 <p class="auth-switch">Already have an account? <a href="#" id="switch-to-login">Sign in</a></p>
             </form>
@@ -88,7 +87,7 @@
         <!-- Top bar for Mobile/Tablet with Hamburger Menu -->
         <header class="mobile-header">
             <div class="brand">
-                <i class="fa-solid fa-wind brand-icon"></i>
+                <span class="material-symbols-outlined brand-icon">airwave</span>
                 <span>AeroSocial</span>
             </div>
             <button id="hamburger-btn" class="hamburger-btn" aria-label="Toggle menu">
@@ -101,43 +100,41 @@
         <!-- Sidebar Navigation (Responsive Drawer) -->
         <aside id="sidebar-nav" class="sidebar">
             <div class="sidebar-brand">
+                <div class="sidebar-brand-logo">AS</div>
                 <div class="brand-text-wrapper">
-                    <span class="brand-title-top">Aero</span>
-                    <span class="brand-title-bottom">Social</span>
+                    <span class="brand-title">Aero Social</span>
+                    <span class="brand-subtitle">Creative Space</span>
                 </div>
             </div>
 
             <nav class="nav-menu">
                 <a href="#" class="nav-item active" data-target="feed-section" id="nav-feed">
-                    <i class="fa-solid fa-house-chimney"></i> <span>Home</span>
+                    <span class="material-symbols-outlined">home</span> <span>Home</span>
                 </a>
                 <a href="#" class="nav-item" data-target="feed-section" id="nav-feed-secondary">
-                    <i class="fa-solid fa-compass"></i> <span>Feed</span>
+                    <span class="material-symbols-outlined">explore</span> <span>Explore</span>
                 </a>
                 <a href="#" class="nav-item" data-target="dms-section" id="nav-dms">
-                    <i class="fa-regular fa-comment-dots"></i> <span>Messages</span>
+                    <span class="material-symbols-outlined">chat_bubble</span> <span>Messages</span>
                     <span class="badge hidden" id="dm-unread-badge" style="display: none;">0</span>
                 </a>
                 <a href="#" class="nav-item" data-target="profile-section" id="nav-profile">
-                    <i class="fa-regular fa-circle-user"></i> <span>Profile</span>
+                    <span class="material-symbols-outlined">account_circle</span> <span>Profile</span>
+                </a>
+                <a href="#" class="nav-item" id="nav-settings" onclick="showToast('Settings panel integration pending.', 'info');">
+                    <span class="material-symbols-outlined">settings</span> <span>Settings</span>
                 </a>
 
                 <button class="sidebar-post-btn" id="sidebar-quick-post-btn"
                     onclick="switchTab('feed-section'); setTimeout(() => { document.getElementById('post-content').focus(); document.getElementById('post-content').scrollIntoView({behavior: 'smooth'}); }, 100);">
-                    <i class="fa-solid fa-plus"></i> <span>Post</span>
+                    <span>Post</span>
                 </button>
             </nav>
 
             <div class="sidebar-footer">
-                <div class="footer-links">
-                    <a href="#" class="footer-link-item" id="nav-settings"
-                        onclick="showToast('Settings panel integration pending.', 'info');">
-                        <i class="fa-solid fa-gear"></i> <span>Settings</span>
-                    </a>
-                    <a href="#" class="footer-link-item" id="logout-btn">
-                        <i class="fa-solid fa-arrow-right-from-bracket"></i> <span>Logout</span>
-                    </a>
-                </div>
+                <a href="#" class="footer-link-item" id="logout-btn" style="margin-bottom: 12px;">
+                    <span class="material-symbols-outlined">logout</span> <span>Logout</span>
+                </a>
                 <div class="sidebar-user-widget">
                     <div class="avatar" id="nav-avatar">U</div>
                     <div class="user-meta">
@@ -153,17 +150,42 @@
 
         <!-- Main Content Area -->
         <main class="main-content">
+            <header class="desktop-header">
+                <div class="desktop-search">
+                    <span class="material-symbols-outlined search-icon">search</span>
+                    <input type="text" placeholder="Search the space..." oninput="showToast('Searching space pending...', 'info');">
+                </div>
+                <div class="desktop-header-right">
+                    <button class="header-icon-btn" title="Notifications" onclick="showToast('Notifications pending...', 'info');">
+                        <span class="material-symbols-outlined">notifications</span>
+                        <span class="badge-dot"></span>
+                    </button>
+                    <button class="header-icon-btn" title="Messages" onclick="switchTab('dms-section')">
+                        <span class="material-symbols-outlined">mail</span>
+                    </button>
+                    <div class="desktop-user-widget">
+                        <span class="desktop-user-name" id="header-fullname">User Name</span>
+                        <div class="avatar" id="header-avatar">U</div>
+                    </div>
+                </div>
+            </header>
 
             <!-- A. FEED SECTION -->
             <section id="feed-section" class="content-section">
                 <div class="feed-layout">
                     <div class="feed-main-col">
+                        <!-- Feed Toggle (Following vs Explore) -->
+                        <div class="feed-toggle">
+                            <button id="feed-tab-following" class="feed-toggle-btn active">Following</button>
+                            <button id="feed-tab-explore" class="feed-toggle-btn">Explore</button>
+                        </div>
+
                         <!-- Stories Bar -->
                         <div class="stories-bar">
                             <div class="story-item add-story"
                                 onclick="showToast('Story creation coming soon!', 'info');">
                                 <div class="story-avatar dotted">
-                                    <i class="fa-solid fa-plus"></i>
+                                    <span class="material-symbols-outlined">add</span>
                                 </div>
                                 <span>Add Story</span>
                             </div>
@@ -205,53 +227,32 @@
                                     <textarea id="post-content" placeholder="What's the vibe today?"
                                         required></textarea>
                                 </div>
+                                <div id="post-image-input-container" class="hidden" style="margin-top: 10px; padding-left: 56px; margin-bottom: 10px;">
+                                    <div class="form-group" style="margin-bottom: 0;">
+                                        <input type="url" id="post-image-url" placeholder="Paste image URL (optional)..." style="width: 100%; padding: 10px 16px; background-color: var(--md-surface-container-low); border: 1px solid var(--md-outline-variant); border-radius: 8px; color: var(--md-on-surface); font-size: 13px; outline: none;">
+                                    </div>
+                                </div>
                                 <div class="post-actions">
                                     <div class="post-actions-left">
-                                        <button type="button" class="post-action-icon-btn" title="Add Image"
-                                            onclick="showToast('Image attachments coming soon!', 'info');"><i
-                                                class="fa-regular fa-image"></i></button>
-                                        <button type="button" class="post-action-icon-btn" title="Add GIF"
-                                            onclick="showToast('GIF integration coming soon!', 'info');"><i
-                                                class="fa-regular fa-face-laugh"></i></button>
-                                        <button type="button" class="post-action-icon-btn" title="Add Location"
-                                            onclick="showToast('Location check-in coming soon!', 'info');"><i
-                                                class="fa-solid fa-location-dot"></i></button>
+                                        <button type="button" class="post-action-btn" title="Add Image"
+                                            id="add-post-image-btn"><span
+                                                class="material-symbols-outlined">image</span> <span>Photo</span></button>
+                                        <button type="button" class="post-action-btn" title="Add Video"
+                                            onclick="showToast('Video uploads coming soon!', 'info');"><span
+                                                class="material-symbols-outlined">videocam</span> <span>Video</span></button>
+                                        <button type="button" class="post-action-btn" title="Add Vibe"
+                                            onclick="showToast('Emoji integration coming soon!', 'info');"><span
+                                                class="material-symbols-outlined">mood</span> <span>Vibe</span></button>
                                     </div>
                                     <button type="submit" class="btn btn-accent btn-sm">
-                                        <span>Publish</span> <i class="fa-solid fa-paper-plane"></i>
+                                        <span>Share</span>
                                     </button>
                                 </div>
                             </form>
                         </div>
 
-                        <!-- Explore Header (Hidden by default) -->
-                        <div id="explore-header" class="explore-header hidden" style="margin-bottom: 24px;">
-                            <p class="explore-subtitle"
-                                style="color: var(--color-text-muted); font-size: 15px; margin-bottom: 15px; line-height: 1.5;">
-                                Dive into the pulse. High-velocity content curated for your aesthetic.</p>
-                            <div class="explore-tags" style="display: flex; gap: 8px; flex-wrap: wrap;">
-                                <span class="explore-tag active"
-                                    style="font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 20px; background-color: var(--color-accent); color: #ffffff; cursor: pointer; box-shadow: 0 0 8px var(--color-accent-glow);"
-                                    onclick="showToast('Loading trending posts...', 'info');">#Trending</span>
-                                <span class="explore-tag"
-                                    style="font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 20px; background-color: var(--color-bg-tertiary); color: var(--color-text-muted); cursor: pointer; transition: 0.2s;"
-                                    onclick="showToast('Loading cyber art...', 'info');">#CyberArt</span>
-                                <span class="explore-tag"
-                                    style="font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 20px; background-color: var(--color-bg-tertiary); color: var(--color-text-muted); cursor: pointer; transition: 0.2s;"
-                                    onclick="showToast('Loading streetwear...', 'info');">#Streetwear</span>
-                                <span class="explore-tag"
-                                    style="font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 20px; background-color: var(--color-bg-tertiary); color: var(--color-text-muted); cursor: pointer; transition: 0.2s;"
-                                    onclick="showToast('Loading beats...', 'info');">#Beats</span>
-                            </div>
-                        </div>
 
-                        <!-- Feed Toggle (Following vs Explore) -->
-                        <div class="feed-toggle">
-                            <button id="feed-tab-following" class="feed-toggle-btn active">Following</button>
-                            <button id="feed-tab-explore" class="feed-toggle-btn">Explore</button>
-                        </div>
-
-                        <!-- Feed Feed Container -->
+                        <!-- Feed Posts Container -->
                         <div id="feed-posts" class="posts-list">
                             <!-- Dynamic posts injected here -->
                             <div class="feed-loading">
@@ -265,26 +266,57 @@
                         <!-- Trending Card -->
                         <div class="card trending-card">
                             <div class="trending-header">
-                                <i class="fa-solid fa-chart-line trending-icon"></i>
                                 <h3>Trending Vibes</h3>
                             </div>
                             <div class="trending-list">
                                 <div class="trending-item">
-                                    <span class="trending-num">1 • Technology</span>
-                                    <span class="trending-tag">#NeonUI</span>
-                                    <span class="trending-count">12.5k posts</span>
+                                    <span class="trending-category">DESIGN</span>
+                                    <span class="trending-tag">#EtherealUI</span>
+                                    <span class="trending-count">12.5k vibes this hour</span>
                                 </div>
                                 <div class="trending-item">
-                                    <span class="trending-num">2 • Music</span>
-                                    <span class="trending-tag">Synthwave Revival</span>
-                                    <span class="trending-count">8.2k posts</span>
+                                    <span class="trending-category">LIFESTYLE</span>
+                                    <span class="trending-tag">#GoldenHourVibes</span>
+                                    <span class="trending-count">8.2k vibes this hour</span>
                                 </div>
                                 <div class="trending-item">
-                                    <span class="trending-num">3 • Art</span>
-                                    <span class="trending-tag">Digital Canvas</span>
-                                    <span class="trending-count">5.1k posts</span>
+                                    <span class="trending-category">TECH</span>
+                                    <span class="trending-tag">#CreativeGlass</span>
+                                    <span class="trending-count">5.9k vibes this hour</span>
                                 </div>
                             </div>
+                            <a href="#" class="see-more-trends-btn" onclick="showToast('Trending details coming soon!', 'info'); return false;">See more trends</a>
+                        </div>
+
+                        <!-- Who to Follow Card -->
+                        <div class="card who-to-follow-card">
+                            <div class="widget-header">
+                                <h3>Who to Follow</h3>
+                            </div>
+                            <div class="follow-list">
+                                <div class="follow-item">
+                                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop" class="avatar-sm" alt="Maya">
+                                    <div class="follow-item-info">
+                                        <span class="follow-item-name">Maya Chen</span>
+                                        <span class="follow-item-handle">@mayacreates</span>
+                                    </div>
+                                    <button class="btn btn-primary btn-sm btn-follow-widget" onclick="showToast('Followed Maya Chen!', 'success')">Follow</button>
+                                </div>
+                                <div class="follow-item">
+                                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop" class="avatar-sm" alt="David">
+                                    <div class="follow-item-info">
+                                        <span class="follow-item-name">David Sol</span>
+                                        <span class="follow-item-handle">@sol_visuals</span>
+                                    </div>
+                                    <button class="btn btn-secondary btn-sm btn-follow-widget" onclick="showToast('Followed David Sol!', 'success')">Follow</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer Links -->
+                        <div class="widget-footer-links">
+                            <a href="#">Privacy</a> • <a href="#">Terms</a> • <a href="#">Guidelines</a> • <a href="#">Ads Info</a>
+                            <p>Aero © 2026</p>
                         </div>
                     </div>
                 </div>
@@ -299,11 +331,11 @@
                             <div class="contacts-header-top">
                                 <h3>Messages</h3>
                                 <button class="new-chat-btn" title="New Message"
-                                    onclick="showToast('Starting a new message thread is simple: click Follow or Message on any user\'s post in the Feed!', 'info');"><i
-                                        class="fa-regular fa-pen-to-square"></i></button>
+                                    onclick="showToast('Starting a new message thread is simple: click Follow or Message on any user\'s post in the Feed!', 'info');"><span
+                                        class="material-symbols-outlined">edit_square</span></button>
                             </div>
                             <div class="contacts-search">
-                                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                                <span class="material-symbols-outlined search-icon">search</span>
                                 <input type="text" placeholder="Search chats..."
                                     oninput="showToast('Chat filtering coming soon!', 'info');">
                             </div>
@@ -323,7 +355,7 @@
                         <!-- Chat default landing state -->
                         <div id="chat-landing-state" class="chat-placeholder">
                             <div class="chat-placeholder-icon">
-                                <i class="fa-regular fa-comments"></i>
+                                <span class="material-symbols-outlined">forum</span>
                             </div>
                             <h3>Your Messages</h3>
                             <p>Select an active contact or follow someone to start a conversation.</p>
@@ -342,17 +374,17 @@
                                 </div>
                                 <div class="chat-header-actions">
                                     <button class="chat-action-icon-btn" title="Voice Call"
-                                        onclick="showToast('Voice calling coming soon!', 'info');"><i
-                                            class="fa-solid fa-phone"></i></button>
+                                        onclick="showToast('Voice calling coming soon!', 'info');"><span
+                                            class="material-symbols-outlined">call</span></button>
                                     <button class="chat-action-icon-btn" title="Video Call"
-                                        onclick="showToast('Video calling coming soon!', 'info');"><i
-                                            class="fa-solid fa-video"></i></button>
+                                        onclick="showToast('Video calling coming soon!', 'info');"><span
+                                            class="material-symbols-outlined">videocam</span></button>
                                     <button class="chat-action-icon-btn" title="Info"
-                                        onclick="showToast('Contact info details coming soon!', 'info');"><i
-                                            class="fa-solid fa-circle-info"></i></button>
+                                        onclick="showToast('Contact info details coming soon!', 'info');"><span
+                                            class="material-symbols-outlined">info</span></button>
                                     <button class="follow-toggle-btn btn btn-sm btn-secondary"
                                         id="active-chat-follow-btn">
-                                        <i class="fa-solid fa-user-plus"></i> Follow
+                                        <span class="material-symbols-outlined" style="font-size:18px;">person_add</span> Follow
                                     </button>
                                 </div>
                             </div>
@@ -365,17 +397,17 @@
                             <!-- Chat Input Bar -->
                             <form id="dm-input-form" class="chat-input-bar">
                                 <button type="button" class="chat-input-action-btn" title="Add File"
-                                    onclick="showToast('File uploads coming soon!', 'info');"><i
-                                        class="fa-solid fa-circle-plus"></i></button>
+                                    onclick="showToast('File uploads coming soon!', 'info');"><span
+                                        class="material-symbols-outlined">add_circle</span></button>
                                 <div class="chat-input-wrapper">
                                     <input type="text" id="dm-message-input" placeholder="Send a message..." required
                                         autocomplete="off">
                                     <button type="button" class="chat-emoji-btn" title="Emoji"
-                                        onclick="showToast('Emojis coming soon!', 'info');"><i
-                                            class="fa-regular fa-face-smile"></i></button>
+                                        onclick="showToast('Emojis coming soon!', 'info');"><span
+                                            class="material-symbols-outlined">mood</span></button>
                                 </div>
                                 <button type="submit" class="chat-send-btn" aria-label="Send Message">
-                                    <i class="fa-solid fa-paper-plane"></i>
+                                    <span class="material-symbols-outlined">send</span>
                                 </button>
                             </form>
                         </div>
@@ -396,9 +428,14 @@
                             </div>
                         </div>
                         <div class="profile-meta">
-                            <div class="profile-name-row">
-                                <h2 id="profile-name">User Name</h2>
-                                <i class="fa-solid fa-circle-check profile-verified-icon"></i>
+                            <div class="profile-name-row" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <h2 id="profile-name">User Name</h2>
+                                    <span class="material-symbols-outlined profile-verified-icon">verified</span>
+                                </div>
+                                <button id="open-edit-profile-btn" class="btn btn-secondary btn-sm" style="margin-left: auto;">
+                                    <span class="material-symbols-outlined" style="font-size:18px;">edit</span> Edit Profile
+                                </button>
                             </div>
                             <p class="profile-handle" id="profile-handle">@username</p>
                             <!-- Kept for JS compatibility but hidden from view -->
@@ -407,11 +444,11 @@
                                 jams & iced lattes ☕✨ Creating aesthetics out of the void. 🚀</p>
 
                             <div class="profile-details-row">
-                                <span class="profile-detail-item"><i class="fa-solid fa-location-dot"></i>
+                                <span class="profile-detail-item" id="profile-detail-location"><span class="material-symbols-outlined">location_on</span>
                                     Neo-Tokyo</span>
-                                <span class="profile-detail-item"><i class="fa-solid fa-link"></i> <a href="#"
-                                        style="color: var(--color-accent-secondary);">linktr.ee/profile</a></span>
-                                <span class="profile-detail-item"><i class="fa-regular fa-calendar-days"></i> Joined
+                                <span class="profile-detail-item" id="profile-detail-github" style="display: none;"><span class="material-symbols-outlined">code</span> <a href="#" target="_blank" style="color: var(--md-primary);">GitHub</a></span>
+                                <span class="profile-detail-item" id="profile-detail-linkedin" style="display: none;"><span class="material-symbols-outlined">work</span> <a href="#" target="_blank" style="color: var(--md-primary);">LinkedIn</a></span>
+                                <span class="profile-detail-item"><span class="material-symbols-outlined">calendar_month</span> Joined
                                     <span id="profile-date">June 2026</span></span>
                             </div>
                         </div>
@@ -458,7 +495,7 @@
             <div class="modal-header">
                 <h3>Post Discussion</h3>
                 <button class="modal-close-btn" id="close-comments-modal" aria-label="Close modal">
-                    <i class="fa-solid fa-xmark"></i>
+                    <span class="material-symbols-outlined">close</span>
                 </button>
             </div>
 
@@ -480,10 +517,46 @@
                     <input type="text" id="comment-text-input" placeholder="Join the discussion..." required
                         autocomplete="off">
                     <button type="submit" class="btn btn-accent btn-sm">
-                        <span>Post Comment</span> <i class="fa-solid fa-reply"></i>
+                        <span>Post Comment</span> <span class="material-symbols-outlined" style="font-size:18px;">reply</span>
                     </button>
                 </form>
             </div>
+        </div>
+    </div>
+
+    <!-- 4. Edit Profile Overlay Modal -->
+    <div id="edit-profile-modal" class="modal-overlay hidden">
+        <div class="modal-card" style="max-width: 480px;">
+            <div class="modal-header">
+                <h3>Edit Profile</h3>
+                <button class="modal-close-btn" id="close-edit-profile-modal" aria-label="Close modal">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <form id="edit-profile-form">
+                <div class="modal-body" style="display: flex; flex-direction: column; gap: 16px; padding: 24px;">
+                    <div class="form-group">
+                        <label for="edit-profile-pic-url"><span class="material-symbols-outlined">image</span> Profile Picture URL</label>
+                        <input type="url" id="edit-profile-pic-url" placeholder="https://example.com/avatar.jpg">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-profile-bio"><span class="material-symbols-outlined">edit_note</span> Bio</label>
+                        <textarea id="edit-profile-bio" placeholder="Tell us about yourself..." style="height: 90px; resize: none;"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-profile-github"><span class="material-symbols-outlined">code</span> GitHub URL</label>
+                        <input type="url" id="edit-profile-github" placeholder="https://github.com/yourusername">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-profile-linkedin"><span class="material-symbols-outlined">work</span> LinkedIn URL</label>
+                        <input type="url" id="edit-profile-linkedin" placeholder="https://linkedin.com/in/yourusername">
+                    </div>
+                </div>
+                <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 12px;">
+                    <button type="button" class="btn btn-secondary btn-sm" id="cancel-edit-profile-btn">Cancel</button>
+                    <button type="submit" class="btn btn-accent btn-sm">Save Changes</button>
+                </div>
+            </form>
         </div>
     </div>
 

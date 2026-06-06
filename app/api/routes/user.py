@@ -1,8 +1,9 @@
 from fastapi import APIRouter , Depends
 from app.db.database import  get_db
 from app.db.models.user import User
-from app.schemas.user import UserCreate , UserResponse , UserLogin , Token
+from app.schemas.user import UserCreate , UserResponse , UserLogin , Token , UserUpdate , UserProfile
 from sqlalchemy.orm import Session
+from app.api.dependencies.user import get_user_by_id
 
 from fastapi.exceptions import HTTPException
 from app.core.security import create_access_token
@@ -38,6 +39,24 @@ def user_sign_up(
     ):
     # now we already have a validated user (person , which is a pydantic class object btw) and a database session (created from get_db())
     # the Depends() thing fetches and creates the db local session
+
+    email_exists = db.query(User).filter(
+        User.email == person.email
+    ).first()
+    user_exists = db.query(User).filter(
+        User.username == person.username
+    ).first()
+
+    if email_exists:
+        raise HTTPException(
+            status_code=400,
+            detail='You already have an account with this email. please login'
+        )
+    if user_exists:
+        raise HTTPException(
+            status_code=400,
+            detail='Username already taken'
+        )
 
     new_user = User(
         username = person.username,
@@ -97,4 +116,38 @@ def user_login(person : UserLogin , db :Session = Depends(get_db)):
 def me(
     current_user : User = Depends(get_current_user)
 ):
+    return current_user
+
+@router.get('/users/{user_id}' , response_model=UserProfile)
+def profile(
+    user_id : int,
+    db : Session = Depends(get_db)
+):
+    received_user = get_user_by_id(user_id , db)
+    return received_user
+
+
+@router.patch('/me' , response_model=UserProfile)
+def update_user(
+    update_data : UserUpdate,
+    db : Session = Depends(get_db),
+    current_user : User = Depends(get_current_user)
+):
+
+    if update_data.bio is not None:
+        current_user.bio = update_data.bio
+
+    if update_data.profile_picture_url is not None:
+        current_user.profile_picture_url = update_data.profile_picture_url
+
+    if update_data.github_url is not None:
+        current_user.github_url = update_data.github_url
+
+    if update_data.linkedin_url is not None:
+        current_user.linkedin_url = update_data.linkedin_url
+
+
+    db.commit()
+    db.refresh(current_user)
+
     return current_user
